@@ -22,6 +22,8 @@ export default function Brokerpage() {
   const [getBrokerUserDetails, setBrokerUserDetails] = useState([]);
   const [getBrokerIddetails, setBroIddetails] = useState([]);
   const [getbrokedeails, setBrokerdetails] = useState([]);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedUserName, setSelectedUserName] = useState('');
 
   useEffect(() => {
     const fetchRegisterNumber = async () => {
@@ -121,7 +123,7 @@ export default function Brokerpage() {
         const response = await fetch(`/Admin/Api/borkerapi/Addnewuserinbroker/Borokeradd?broker_id=${getBrokerIddetails}`);
         const data = await response.json();
         if (Array.isArray(data?.users) && data.users.length > 0) {
-          setBrokerdetails(Array.from(new Set(data.users.map(user => user.Rigsternumber))));
+          setBrokerdetails(Array.from(new Set(data.users.map(user => user.Rigsternnumber))));
         } else {
           setBrokerdetails([]);
         }
@@ -136,11 +138,7 @@ export default function Brokerpage() {
     fetchbrokerloginusers();
   }, [getBrokerIddetails]);
   
-  console.log("BrokerId Id Details", getBrokerIddetails);
-  
-  
-  console.log("BrokerId Id Details", getbrokedeails);
-  
+
   
   const handleShortlist = async () => {
     setLoadingShortlist(true);
@@ -154,11 +152,20 @@ export default function Brokerpage() {
     }
   };
 
+  const handleEditClick = (userName) => {
+    setSelectedUserName(userName);
+    setModalVisible(true);
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+  };
+
   const UserCard = ({ user }) => (
     <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-4 border border-gray-200 hover:border-orange-400 hover:bg-orange-50 transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 hover:scale-[1.01] transform mb-6">
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative w-full md:w-48 overflow-hidden rounded-xl">
-          <Link href={`/brokermatching/${user.register_number||user.Rigsternumber}`} className="block w-full">
+          <Link href={`/brokermatching/${user.register_number||user.Rigsternnumber}`} className="block w-full">
             <Image
               className="w-full h-auto rounded-xl object-cover aspect-[3/4] hover:scale-105 transition-transform duration-300"
               src={user.image_url?.[0] || sackimg}
@@ -195,7 +202,7 @@ export default function Brokerpage() {
           )}
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{user.convenient_name}</h2>
           <p className="text-sm text-gray-500 mb-1">
-            {user.Rigsternumber || user.register_number} | Last seen few hours ago
+            {user.Rigsternnumber || user.register_number} | Last seen few hours ago
           </p>
           <ul className="mt-2 text-sm text-gray-700 dark:text-gray-300 space-y-1">
             <li>{user.age} Yrs, {user.height}</li>
@@ -204,7 +211,7 @@ export default function Brokerpage() {
             <li>{user.contact_city||user.city}, Tamil Nadu</li>
           </ul>
           <div className="mt-4 flex flex-wrap gap-2">
-  <Link href={`/Matches/${user.register_number||user.Rigsternumber}`} className="block w-full">
+  <Link href={`/Matches/${user.register_number||user.Rigsternnumber}`} className="block w-full">
     <button className="px-6 py-3 bg-gradient-to-r from-orange-400 to-orange-600 text-white text-sm font-semibold rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 transition duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
       View Matches
     </button>
@@ -213,9 +220,8 @@ export default function Brokerpage() {
 
 
         </div>
-
-        <div className="flex md:flex-col items-center  md:gap-2 justify-">
-           <FiEdit  className="w-6 h-6 text-orange-500 hover:text-red-600 cursor-pointer" />
+ <div className="flex md:flex-col items-center md:gap-2 justify-">
+  <FiEdit className="w-6 h-6 text-orange-500 hover:text-red-600 cursor-pointer"  onClick={() => handleEditClick(user.convenient_name)}/>
         </div>
       </div>
     </div>
@@ -241,6 +247,18 @@ export default function Brokerpage() {
     </>
   ) : (
     <UserCard user={userdata} />
+  )}
+  {modalVisible && (
+    <div className="fixed inset-0 flex items-center justify-center max-w-xl  z-50">
+      <div className="bg-white rounded-lg p-6 width-96 shadow-lg">
+        <h2 className="text-lg font-bold mb-4">Edit User</h2>
+        <p className="text-sm text-gray-700">You are editing: {selectedUserName}</p>
+        <button className="mt-4 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600" onClick={closeModal}
+        >
+          Close
+        </button>
+      </div>
+    </div>
   )}
 </>
   );
