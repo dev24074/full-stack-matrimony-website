@@ -38,12 +38,11 @@ import { Smartphone, IdCard, User, GraduationCap, CreditCard, CheckCircle, XCirc
 import { RiCheckDoubleLine, RiCloseLine } from "react-icons/ri";
 import { HiStar, HiPhone, HiCheckCircle, HiLockClosed, HiLockOpen } from 'react-icons/hi';
 import { FiPhoneCall } from 'react-icons/fi';
-import { BsTelephoneFill } from 'react-icons/bs'
-import { FaBan, FaEnvelope, FaGraduationCap, FaHeart, FaLockOpen, FaStar } from "react-icons/fa6";
+import { FaBan, FaEnvelope, FaHeart, FaLockOpen, FaStar } from "react-icons/fa6";
 const verificationData = [
   { label: "Mobile", verified: true, icon: <Smartphone size={24} /> },
-  { label: "Govt. ID", verified: true, icon: <IdCard size={24} /> },
-  { label: "Photo", verified: false, icon: <User size={24} /> },
+  { label: "Govt. ID", verified: false, icon: <IdCard size={24} /> },
+  { label: "Photo", verified: true, icon: <User size={24} /> },
   { label: "Education", verified: false, icon: <GraduationCap size={24} /> },
   { label: "Income", verified: false, icon: <CreditCard size={24} /> },
 ];

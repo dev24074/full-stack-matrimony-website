@@ -1,25 +1,7 @@
-// Install Next.js and Tailwind CSS before using this code.
-// Run the following commands:
-// npx create-next-app@latest preference-form
-// cd preference-form
-// npm install -D tailwindcss postcss autoprefixer
-// npx tailwindcss init
-
-// In tailwind.config.js, set up content paths:
-// module.exports = {
-//   content: ["./pages/**/*.{js,ts,jsx,tsx}", "./components/**/*.{js,ts,jsx,tsx}"],
-//   theme: {
-//     extend: {},
-//   },
-//   plugins: [],
-// };
-
-// Then create the following files for styling and components.
-
-// pages/index.js
+// In your ../Matches/[id]/pagedesign.jsx/Sample file
 import React from 'react';
 
-export default function PreferenceForm() {
+export default function PreferencesTable() { // Keep your existing component name
   const preferences = [
     { label: "Preferred Groom's Age", value: "24-28 yrs" },
     { label: "Preferred Height", value: "5'5\" - 6'5\"" },
@@ -47,4 +29,3 @@ export default function PreferenceForm() {
     </div>
   );
 }
-

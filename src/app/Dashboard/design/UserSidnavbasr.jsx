@@ -821,15 +821,14 @@ export default function Sidebar() {
       </div>
     </div>
   </div>
-
-  {formData.marital_status !== "single" && formData.marital_status !== "" && (
+  {formData.marital_status &&
+  formData.marital_status.toLowerCase() !== "single" && (
     <div className="grid gap-6 transition-all duration-300 ease-in-out mb-6">
       <div className="text-sm text-orange-700 font-semibold border-b border-orange-300 pb-1">
         Children Information
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Children Count</label>
           <input
@@ -855,7 +854,8 @@ export default function Sidebar() {
         </div>
       </div>
     </div>
-  )}
+)}
+
 
   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 

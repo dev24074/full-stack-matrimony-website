@@ -30,7 +30,7 @@ export default function MatchProfileDetailsPage() {
 
         if (response.ok && data?.Rigsternumber) {
           setRegisterNumber(data.Rigsternumber);
-          setGender(data.Gender);
+          SetGender(data.Gender);
         }
       } catch (error) {
         console.error("Error fetching register number:", error);
@@ -40,8 +40,7 @@ export default function MatchProfileDetailsPage() {
     fetchRegisterNumber();
   }, []);
 
-
-  // Fetch match data
+  
   useEffect(() => {
     if (!registerNumber) return;
 

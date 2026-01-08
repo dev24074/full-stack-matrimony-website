@@ -34,6 +34,7 @@ export default function Loginpagecomponets() {
         <div style={{ position: "sticky", top: 0 ,zIndex: 1000}}>
           <Navbar />
         </div>
+        
         <br/>
         <div style={{ display: "flex", flexDirection: "row" }}>
           <div style={{ height: "100vh", overflowY: "auto" }}>

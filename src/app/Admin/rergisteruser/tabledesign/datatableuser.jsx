@@ -8,6 +8,7 @@ import { MdDelete } from 'react-icons/md';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import * as XLSX from 'xlsx';
+import { IoMdCloseCircle } from "react-icons/io";
 
 const API_BASE = "/Admin/Api/detailsofusers";
 
@@ -229,7 +230,7 @@ const Registeruserdetails = () => {
             </thead>
             <tbody>
   {paginatedData.map((user, idx) => (
-    <tr key={user.user_id} className="border-b hover:bg-gray-50">
+    <tr key={user.user_id} className="border-2xl hover:bg-gray-50">
       <td className="px-4 py-2 text-black">{(currentPage - 1) * itemsPerPage + idx + 1}</td>
       <td className="px-4 py-2 text-black">{user.Rigsternumber}</td>
       <td className="px-4 py-2 text-black">{user.convenient_name}</td>
@@ -280,12 +281,14 @@ const Registeruserdetails = () => {
     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] p-6 sm:p-8 overflow-y-auto">
       <div className="flex justify-between items-center border-b pb-4">
         <h2 className="text-2xl font-bold text-gray-800">User Full Details</h2>
+      
         <button
   onClick={toggleFullViewModal}
-  className="text-gray-500 hover:text-red-500 text-3xl font-bold p-2 rounded-full transition duration-300 transform hover:scale-110"
+  className="flex items-center justify-center h-12 w-12 rounded-full text-orange-500 bg-orange-100 hover:bg-red-500 hover:text-white shadow-lg transition duration-300 transform hover:scale-110"
 >
-  &times;
+  <IoMdCloseCircle className="text-2xl md:text-3xl" />
 </button>
+
 
       </div>
 

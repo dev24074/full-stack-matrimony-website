@@ -296,7 +296,7 @@ DetailsVisibleUsers(data.data)
     fetchBlockedUsers();
   }, [registerNumber]);
 
-  const blockUser = async (blockedUserId) => {
+   const blockUser = async (blockedUserId) => {
     try {
       const formData = new FormData();
       formData.append("blocked_user_id", registerNumber);
@@ -334,10 +334,14 @@ DetailsVisibleUsers(data.data)
           prevUsers.filter(user => user.register_number !== blockedUserId)
         );
       }, 500);
+
+      toast.success("User successfully blocked!");
     } catch (err) {
       alert("Error: " + err.message);
     }
   };
+    
+
 
   const handleSendInterest = async (selectedUserId) => {
     try {
@@ -839,112 +843,117 @@ DetailsVisibleUsers(data.data)
             )
 
             .map((user, index) => (
+              
               <motion.div
               key={index}
-              className="flex flex-col md:flex-row gap-6 bg-white rounded-lg shadow-lg p-6 border border-gray-200"
-              style={{ width: '550px', marginBottom: '20px' }} // Added gap between cards
+              className="flex flex-col md:flex-row gap-6 bg-white rounded-lg shadow-lg p-6 border border-red-200 hover:bg-orange-100"
+              style={{ width: '550px', marginBottom: '20px' }} 
               initial={{ opacity: 0, scale: 0.9 }}
               animate={
                 user.isRemoving 
-                  ? { opacity: 0, scale: 0.5, x: -100 } // Rejected animation
+                  ? { opacity: 0, scale: 0.5, x: -100 }
                   : { opacity: 1, scale: 1, x: 0 }
               }
               exit={{ opacity: 0, scale: 0.5, x: 100 }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
             >
-              <div className="relative w-full md:w-48 overflow-hidden rounded-lg">
-                <Link href={`/Matches/${user.register_number}`}>
-                  {
-                    (LoginuseRDetails !== 'Free' || user.Account_Type === 'Free') ? (
-                      <Image
-                        className="w-full h-auto rounded-lg object-cover aspect-[3/4] transition-transform duration-300 hover:scale-105 hover:shadow-lg cursor-pointer"
-                        src={user.image_url?.[0] || "/default-image.jpg"}
-                        alt="User Profile"
-                        width={500}
-                        height={1007}
-                        onClick={() => handleImageClick(user.image_url?.[0] || "/default-image.jpg")}
-                      />
-                    ) : (
-                      <Image
-                        className="w-full h-auto rounded-lg object-cover aspect-[3/4] opacity-10 transition-transform duration-300 hover:scale-105 hover:shadow-lg cursor-pointer"
-                        src={user.image_url?.[0] || "/default-image.jpg"}
-                        alt="User Profile"
-                        width={500}
-                        height={667}
-                        onClick={() => handleImageClick(user.image_url?.[0] || "/default-image.jpg")}
-                      />
-                    )
-                  }
-                </Link>
-                <span className="absolute top-2 left-2 bg-orange-500 text-xs font-semibold text-white px-3 py-1 rounded-full">
-                  NEW
-                </span>
-              </div>
-
-              <div className="flex-1 flex flex-col justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-orange-800 hover:text-orange-500 transition-colors duration-300">{user.convenient_name || "No Name"}</h2>
-                  <p className="text-sm text-gray-500 mt-1">{user.register_number} | Last seen a few hours ago</p>
-                  <ul className="mt-4 text-sm text-gray-700 space-y-2">
-                    <li><span className="font-medium">Age:</span> {user.age} Yrs</li>
-                    <li><span className="font-medium">Height:</span> {user.height}</li>
-                    {
-                      LoginuseRDetails !== 'Free' && userAccessDetails.includes("Cast") ? (
-                        <li><span className="font-medium">Caste:</span> {user.cast}</li>
-                      ) : ("")
-                    }
-                    {
-                      LoginuseRDetails !== 'Free' && userAccessDetails.includes("Education") ? (
-                        <li><span className="font-medium">Education:</span> {user.Higher_education}, {user.employee_type}</li>
-                      ) : (
-                        <li><span className="font-medium">Education:</span> {user.Higher_education}</li>
-                      )
-                    }
-                    <li><span className="font-medium">Location:</span> {user.contact_city}, Tamil Nadu</li>
-                  </ul>
-                </div>
-
-                <div className="mt-6 flex gap-2">
-                  {user.register_number !== registerNumber ? (
-                    !userselectdesils.has(user.register_number) ? (
-                      <>
-                      <button
-                        className="flex items-center justify-center w-full px-4 py-3 bg-red-800 text-white text-sm font-semibold rounded-lg hover:bg-red-400 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-gray-400"
-                        onClick={() => blockUser(user.register_number)}
-                      >
-                        <FaBan className="text-base mr-2" />
-                        Don’t Show
-                      </button>
-                      <button
-                        className="flex items-center justify-center w-full px-2 py-3 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-500 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-gray-400"
-                        onClick={() => handleSendInterest(user.register_number)}
-                      >
-                        <FaHeart className="text-base mr-2" />
-                        Send Interest
-                      </button>
-                    </>
-                    
-                    
-                    ) : (
-                      <>
-                      <button className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white text-sm font-semibold rounded-2xl hover:bg-indigo-700 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
-                        <FaPhoneAlt className="text-lg" />
-                        Call Me
-                      </button>
-                      <button className="flex items-center gap-2 px-6 py-3 bg-orange-500 text-white text-sm font-semibold rounded-2xl hover:bg-orange-600 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
-                        <FaEnvelope className="text-lg" />
-                        Mail Me
-                      </button>
-                    </>
-                    
-                    )
-                  ) : (
-                    <button className="px-5 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-xl hover:bg-blue-600 transition-all duration-300 shadow-md hover:shadow-lg">
-                      This is You
-                    </button>
-                  )}
-                </div>
-              </div>
+            <div className="relative w-full md:w-48 overflow-hidden rounded-lg  ">
+            <Link href={`/Matches/${user.register_number}`}>
+            {
+            (LoginuseRDetails !== 'Free' || user.Account_Type === 'Free') ? (
+              <Image
+                className="w-full h-auto rounded-lg object-cover aspect-[3/4] transition-transform duration-300 hover:scale-105 hover:shadow-lg cursor-pointer"
+                src={user.image_url?.[0] || "/default-image.jpg"}
+                alt="User Profile"
+                width={500}
+                height={1007}
+                onClick={() => handleImageClick(user.image_url?.[0] || "/default-image.jpg")}
+              />
+            ) : (
+              <Image
+                className="w-full h-auto rounded-lg object-cover aspect-[3/4] opacity-10 transition-transform duration-300 hover:scale-105 hover:shadow-lg cursor-pointer"
+                src={user.image_url?.[0] || "/default-image.jpg"}
+                alt="User Profile"
+                width={500}
+                height={667}
+                onClick={() => handleImageClick(user.image_url?.[0] || "/default-image.jpg")}
+              />
+            )
+            }
+            </Link>
+            <span className="absolute top-2 left-2 bg-orange-500 text-xs font-semibold text-white px-3 py-1 rounded-full">
+            NEW
+            </span>
+            </div>
+            
+            <div className="flex-1 flex flex-col justify-between">
+            <div>
+            <Link href={`/Matches/${user.register_number}`} passHref>
+              <h2 className="text-xl font-bold text-orange-800 hover:text-orange-500 transition-colors duration-300">
+                {user.convenient_name || "No Name"}
+              </h2>
+            </Link>
+            <p className="text-sm text-gray-500 mt-1">{user.register_number} | Last seen a few hours ago</p>
+            <ul className="mt-4 text-sm text-gray-700 space-y-2">
+              <li><span className="font-medium">Age:</span> {user.age} Yrs</li>
+              <li><span className="font-medium">Height:</span> {user.height}</li>
+              {
+                LoginuseRDetails !== 'Free' && userAccessDetails.includes("Cast") ? (
+                  <li><span className="font-medium">Caste:</span> {user.cast}</li>
+                ) : ("")
+              }
+              {
+                LoginuseRDetails !== 'Free' && userAccessDetails.includes("Education") ? (
+                  <li><span className="font-medium">Education:</span> {user.Higher_education}, {user.employee_type}</li>
+                ) : (
+                  <li><span className="font-medium">Education:</span> {user.Higher_education}</li>
+                )
+              }
+              <li><span className="font-medium">Location:</span> {user.contact_city}, Tamil Nadu</li>
+            </ul>
+            </div>
+            
+            <div className="mt-6 flex gap-2">
+            {user.register_number !== registerNumber ? (
+              !userselectdesils.has(user.register_number) ? (
+                <>
+                <button
+                  className="flex items-center justify-center w-full px-4 py-3 bg-red-800 text-white text-sm font-semibold rounded-lg hover:bg-red-400 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-gray-400"
+                  onClick={() => blockUser(user.register_number)}
+                >
+                  <FaBan className="text-base mr-2" />
+                  Don’t Show
+                </button>
+                <button
+                  className="flex items-center justify-center w-full px-2 py-3 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-500 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-gray-400"
+                  onClick={() => handleSendInterest(user.register_number)}
+                >
+                  <FaHeart className="text-base mr-2" />
+                  Send Interest
+                </button>
+              </>
+              
+              
+              ) : (
+                <>
+                <button className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white text-sm font-semibold rounded-2xl hover:bg-indigo-700 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
+                  <FaPhoneAlt className="text-lg" />
+                  Call Me
+                </button>
+                <button className="flex items-center gap-2 px-6 py-3 bg-orange-500 text-white text-sm font-semibold rounded-2xl hover:bg-orange-600 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
+                  <FaEnvelope className="text-lg" />
+                  Mail Me
+                </button>
+              </>
+              
+              )
+            ) : (
+              <button className="px-5 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-xl hover:bg-blue-600 transition-all duration-300 shadow-md hover:shadow-lg">
+                This is You
+              </button>
+            )}
+            </div>
+            </div>
             </motion.div>
             ))
         ) : (
@@ -1014,110 +1023,113 @@ DetailsVisibleUsers(data.data)
   .map((user, index) => (
     <motion.div
     key={index}
-    className="flex flex-col md:flex-row gap-6 bg-white rounded-lg shadow-lg p-6 border border-gray-200"
-    style={{ width: '550px', marginBottom: '20px' }} // Added gap between cards
+    className="flex flex-col md:flex-row gap-6 bg-white rounded-lg shadow-lg p-6 border border-red-200 hover:bg-orange-100"
+    style={{ width: '550px', marginBottom: '20px' }} 
     initial={{ opacity: 0, scale: 0.9 }}
     animate={
       user.isRemoving 
-        ? { opacity: 0, scale: 0.5, x: -100 } // Rejected animation
+        ? { opacity: 0, scale: 0.5, x: -100 }
         : { opacity: 1, scale: 1, x: 0 }
     }
     exit={{ opacity: 0, scale: 0.5, x: 100 }}
     transition={{ duration: 0.5, delay: index * 0.1 }}
   >
-    <div className="relative w-full md:w-48 overflow-hidden rounded-lg">
-      <Link href={`/Matches/${user.register_number}`}>
-        {
-          (LoginuseRDetails !== 'Free' || user.Account_Type === 'Free') ? (
-            <Image
-              className="w-full h-auto rounded-lg object-cover aspect-[3/4] transition-transform duration-300 hover:scale-105 hover:shadow-lg cursor-pointer"
-              src={user.image_url?.[0] || "/default-image.jpg"}
-              alt="User Profile"
-              width={500}
-              height={1007}
-              onClick={() => handleImageClick(user.image_url?.[0] || "/default-image.jpg")}
-            />
-          ) : (
-            <Image
-              className="w-full h-auto rounded-lg object-cover aspect-[3/4] opacity-10 transition-transform duration-300 hover:scale-105 hover:shadow-lg cursor-pointer"
-              src={user.image_url?.[0] || "/default-image.jpg"}
-              alt="User Profile"
-              width={500}
-              height={667}
-              onClick={() => handleImageClick(user.image_url?.[0] || "/default-image.jpg")}
-            />
-          )
-        }
-      </Link>
-      <span className="absolute top-2 left-2 bg-orange-500 text-xs font-semibold text-white px-3 py-1 rounded-full">
-        NEW
-      </span>
-    </div>
-
-    <div className="flex-1 flex flex-col justify-between">
-      <div>
-        <h2 className="text-xl font-bold text-orange-800 hover:text-orange-500 transition-colors duration-300">{user.convenient_name || "No Name"}</h2>
-        <p className="text-sm text-gray-500 mt-1">{user.register_number} | Last seen a few hours ago</p>
-        <ul className="mt-4 text-sm text-gray-700 space-y-2">
-          <li><span className="font-medium">Age:</span> {user.age} Yrs</li>
-          <li><span className="font-medium">Height:</span> {user.height}</li>
-          {
-            LoginuseRDetails !== 'Free' && userAccessDetails.includes("Cast") ? (
-              <li><span className="font-medium">Caste:</span> {user.cast}</li>
-            ) : ("")
-          }
-          {
-            LoginuseRDetails !== 'Free' && userAccessDetails.includes("Education") ? (
-              <li><span className="font-medium">Education:</span> {user.Higher_education}, {user.employee_type}</li>
-            ) : (
-              <li><span className="font-medium">Education:</span> {user.Higher_education}</li>
-            )
-          }
-          <li><span className="font-medium">Location:</span> {user.contact_city}, Tamil Nadu</li>
-        </ul>
-      </div>
-
-      <div className="mt-6 flex gap-2">
-        {user.register_number !== registerNumber ? (
-          !userselectdesils.has(user.register_number) ? (
-            <>
-            <button
-              className="flex items-center justify-center w-full px-4 py-3 bg-red-800 text-white text-sm font-semibold rounded-lg hover:bg-red-400 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-gray-400"
-              onClick={() => blockUser(user.register_number)}
-            >
-              <FaBan className="text-base mr-2" />
-              Don’t Show
-            </button>
-            <button
-              className="flex items-center justify-center w-full px-2 py-3 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-500 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-gray-400"
-              onClick={() => handleSendInterest(user.register_number)}
-            >
-              <FaHeart className="text-base mr-2" />
-              Send Interest
-            </button>
-          </>
-          
-          
-          ) : (
-            <>
-            <button className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white text-sm font-semibold rounded-2xl hover:bg-indigo-700 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
-              <FaPhoneAlt className="text-lg" />
-              Call Me
-            </button>
-            <button className="flex items-center gap-2 px-6 py-3 bg-orange-500 text-white text-sm font-semibold rounded-2xl hover:bg-orange-600 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
-              <FaEnvelope className="text-lg" />
-              Mail Me
-            </button>
-          </>
-          
-          )
-        ) : (
-          <button className="px-5 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-xl hover:bg-blue-600 transition-all duration-300 shadow-md hover:shadow-lg">
-            This is You
-          </button>
-        )}
-      </div>
-    </div>
+  <div className="relative w-full md:w-48 overflow-hidden rounded-lg  ">
+  <Link href={`/Matches/${user.register_number}`}>
+  {
+  (LoginuseRDetails !== 'Free' || user.Account_Type === 'Free') ? (
+    <Image
+      className="w-full h-auto rounded-lg object-cover aspect-[3/4] transition-transform duration-300 hover:scale-105 hover:shadow-lg cursor-pointer"
+      src={user.image_url?.[0] || "/default-image.jpg"}
+      alt="User Profile"
+      width={500}
+      height={1007}
+      onClick={() => handleImageClick(user.image_url?.[0] || "/default-image.jpg")}
+    />
+  ) : (
+    <Image
+      className="w-full h-auto rounded-lg object-cover aspect-[3/4] opacity-10 transition-transform duration-300 hover:scale-105 hover:shadow-lg cursor-pointer"
+      src={user.image_url?.[0] || "/default-image.jpg"}
+      alt="User Profile"
+      width={500}
+      height={667}
+      onClick={() => handleImageClick(user.image_url?.[0] || "/default-image.jpg")}
+    />
+  )
+  }
+  </Link>
+  <span className="absolute top-2 left-2 bg-orange-500 text-xs font-semibold text-white px-3 py-1 rounded-full">
+  NEW
+  </span>
+  </div>
+  
+  <div className="flex-1 flex flex-col justify-between">
+  <div>
+  <Link href={`/Matches/${user.register_number}`} passHref>
+    <h2 className="text-xl font-bold text-orange-800 hover:text-orange-500 transition-colors duration-300">
+      {user.convenient_name || "No Name"}
+    </h2>
+  </Link>
+  <p className="text-sm text-gray-500 mt-1">{user.register_number} | Last seen a few hours ago</p>
+  <ul className="mt-4 text-sm text-gray-700 space-y-2">
+    <li><span className="font-medium">Age:</span> {user.ubd_age} Yrs</li>
+    <li><span className="font-medium">Height:</span> {user.ubd_height}</li>
+    {
+      LoginuseRDetails !== 'Free' && userAccessDetails.includes("Cast") ? (
+        <li><span className="font-medium">Caste:</span> {user.cast}</li>
+      ) : ("")
+    }
+    {
+      LoginuseRDetails !== 'Free' && userAccessDetails.includes("Education") ? (
+        <li><span className="font-medium">Education:</span> {user.Higher_education}, {user.employee_type}</li>
+      ) : (
+        <li><span className="font-medium">Education:</span> {user.Higher_education}</li>
+      )
+    }
+    <li><span className="font-medium">Location:</span> {user.contact_city}, Tamil Nadu</li>
+  </ul>
+  </div>
+  
+  <div className="mt-6 flex gap-2">
+  {user.register_number !== registerNumber ? (
+    !userselectdesils.has(user.register_number) ? (
+      <>
+      <button
+        className="flex items-center justify-center w-full px-4 py-3 bg-red-800 text-white text-sm font-semibold rounded-lg hover:bg-red-400 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-gray-400"
+        onClick={() => blockUser(user.register_number)}
+      >
+        <FaBan className="text-base mr-2" />
+        Don’t Show
+      </button>
+      <button
+        className="flex items-center justify-center w-full px-2 py-3 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-500 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-gray-400"
+        onClick={() => handleSendInterest(user.register_number)}
+      >
+        <FaHeart className="text-base mr-2" />
+        Send Interest
+      </button>
+    </>
+    ) : (
+      
+      <>
+      <button className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white text-sm font-semibold rounded-2xl hover:bg-indigo-700 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
+        <FaPhoneAlt className="text-lg" />
+        Call Me
+      </button>
+      <button className="flex items-center gap-2 px-6 py-3 bg-orange-500 text-white text-sm font-semibold rounded-2xl hover:bg-orange-600 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
+        <FaEnvelope className="text-lg" />
+        Mail Me
+      </button>
+    </>
+    
+    )
+  ) : (
+    <button className="px-5 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-xl hover:bg-blue-600 transition-all duration-300 shadow-md hover:shadow-lg">
+      This is You
+    </button>
+  )}
+  </div>
+  </div>
   </motion.div>
   ))
 ) : (

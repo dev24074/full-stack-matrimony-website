@@ -1,19 +1,7 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { jwtDecode } from "jwt-decode";
-
-import {
-  AppBar,
-  Box,
-  Toolbar,
-  IconButton,
-  Drawer,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-} from "@mui/material";
-
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import HomeIcon from "@mui/icons-material/Home";
 import PersonIcon from "@mui/icons-material/Person";
 import MailIcon from "@mui/icons-material/Mail";
@@ -22,169 +10,466 @@ import SearchIcon from "@mui/icons-material/Search";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import GridViewIcon from "@mui/icons-material/GridView";
 import MenuIcon from "@mui/icons-material/Menu";
-import Link from "next/link";
-import Image from "next/image";
-import logo from "../../Assert/Logo.png";
-import imag from "../../Assert/Myimg.png";
-import "./css/Navbar.css";
+import CloseIcon from "@mui/icons-material/Close";
+import LogoutIcon from "@mui/icons-material/Logout";
+import SettingsIcon from "@mui/icons-material/Settings";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 
-const darkOrange = "#D35400";
+const colors = {
+  primary: "#7B4019",
+  secondary: "#FF7F32",
+  accent: "#FFAB7A",
+  light: "#FFF2CC",
+  white: "#FFFFFF",
+};
 
-export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  const [userData, setUserData] = useState(null);
-  const [Registeruser, setRegisteruser] = useState(null);
-  const [userregisternumber, setRegisterNumber] = useState([]);
+const menuItems = [
+  { text: "Home", icon: <HomeIcon />, link: "/" },
+  { text: "Matches", icon: <PersonIcon />, link: "/Matches" },
+  { text: "Mailbox", icon: <MailIcon />, link: "/Mailbox" },
+  { text: "Messages", icon: <MessageIcon />, link: "/Messages" },
+  { text: "Search", icon: <SearchIcon />, link: "/Search" },
+  { text: "Services", icon: <GridViewIcon />, link: "/Services" },
+  { text: "Notification", icon: <NotificationsIcon />, link: "/Notification" },
+];
+
+export default function FixedAlignedNavbar() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [userInfo, setUserInfo] = useState({
+    name: "",
+    email: "",
+    avatar: "",
+  });
+
+  const router = useRouter();
 
   useEffect(() => {
-    const fetchRegisterNumber = async () => {
-      try {
-        const token = localStorage.getItem("jwtToken");
-        if (!token) return;
-
-        const decodedToken = jwtDecode(token);
-        const storedId = decodedToken?.userId;
-
-        if (!storedId) return;
-
-        const response = await fetch(`/api/auth/registerapi/?id=${storedId}`);
-        const data = await response.json();
-console.log("User Data",data);
-
-        if (response.ok && data?.Rigsternumber) {
-          setRegisterNumber(data.Rigsternumber);
-        }
-      } catch (error) {
-        console.error("Error fetching register number:", error);
-      }
-    };
-
-    fetchRegisterNumber();
+    const token = localStorage.getItem("jwtToken");
+    if (token) {
+      setIsLoggedIn(true);
+      setUserInfo({
+        name: "John Doe",
+        email: "john@example.com",
+        avatar: "/api/placeholder/40/40",
+      });
+    }
   }, []);
-  console.log("Rigsternumber", userregisternumber);
 
+  const handleLogout = () => {
+    localStorage.removeItem("jwtToken");
+    setIsLoggedIn(false);
+    setUserInfo({ name: "", email: "", avatar: "" });
+    setShowUserMenu(false);
+    router.push("/login");
+  };
+
+  // Close menus on outside click
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        if (!userregisternumber) return;
-        const response = await fetch(`/api/userDataperson?registerNumber=${userregisternumber}`);
-        const data = await response.json();
-console.log(data,"User Register");
-
-        setRegisteruser(data);
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
+    const handleClickOutside = () => {
+      setShowMobileMenu(false);
+      setShowUserMenu(false);
     };
 
-    fetchData();
-  }, [userregisternumber]);
-
-  const menuItems = [
-    { text: "Home", icon: <HomeIcon />, link: "/" },
-    { text: "Matches", icon: <PersonIcon />, link: "/Matches" },
-    { text: "Mailbox", icon: <MailIcon />, link: "/Mailbox" },
-    { text: "Messages", icon: <MessageIcon />, link: "/Messages" },
-    { text: "Search", icon: <SearchIcon />, link: "/Search" },
-    { text: "Services", icon: <GridViewIcon />, link: "/Services" },
-    { text: "Notification", icon: <NotificationsIcon />, link: "/Notification" },
-  ];
-
-  const drawer = (
-    <Box sx={{ width: 250, bgcolor: "white" }} onClick={() => setMobileOpen(false)}>
-      <List>
-        {menuItems.map((item) => (
-          <ListItem key={item.text} component={Link} href={item.link} sx={{ cursor: "pointer" }}>
-            <ListItemIcon sx={{ color: darkOrange }}>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.text} sx={{ color: darkOrange }} />
-          </ListItem>
-        ))}
-      </List>
-    </Box>
-  );
+    if (showMobileMenu || showUserMenu) {
+      document.addEventListener("click", handleClickOutside);
+      return () =>
+        document.removeEventListener("click", handleClickOutside);
+    }
+  }, [showMobileMenu, showUserMenu]);
 
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="static" sx={{ backgroundColor: "white", height: "80px", boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.1)" }}>
-        <Toolbar sx={{ justifyContent: "space-between" }}>
-          
-          <IconButton size="large" edge="start" sx={{ display: { md: "none" } }} onClick={() => setMobileOpen(true)}>
-            <MenuIcon sx={{ color: "black" }} />
-          </IconButton>
+    <>
+      <nav
+        style={{
+          background: colors.white,
+          borderBottom: `2px solid ${colors.accent}`,
+          boxShadow: "0 4px 10px rgba(0,0,0,0.06)",
+          position: "sticky",
+          top: 0,
+          zIndex: 1000,
+          width: "100%",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            height: "70px",
+            padding: "0 16px",
+            boxSizing: "border-box",
+          }}
+        >
+          {/* Logo */}
+          <div style={{ minWidth: "120px", maxWidth: "150px", flexShrink: 0 }}>
+            <Link
+              href="/"
+              style={{
+                textDecoration: "none",
+                color: colors.primary,
+                fontSize: "1.3rem",
+                fontWeight: "bold",
+                whiteSpace: "nowrap",
+              }}
+            >
+              💕 SoulLink
+            </Link>
+          </div>
 
-          <Box sx={{ width: 120, height: 40, position: "relative" }}>
-            {/* <Image src={logo} alt="Logo" layout="fill" objectFit="contain" priority /> */}
-          </Box>
+          {/* Desktop Nav */}
+          <div
+            className="desktop-nav"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flex: 1,
+              maxWidth: "calc(100% - 300px)",
+              margin: "0 16px",
+            }}
+          >
+            <ul
+              style={{
+                display: "flex",
+                gap: "8px",
+                listStyle: "none",
+                padding: 0,
+                margin: 0,
+              }}
+            >
+              {menuItems.map((item) => (
+                <li key={item.text}>
+                  <Link
+                    href={item.link}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      padding: "8px 12px",
+                      color: colors.primary,
+                      textDecoration: "none",
+                      fontSize: "0.95rem",
+                      borderRadius: "6px",
+                      transition: "all 0.2s",
+                    }}
+                    onMouseOver={(e) => {
+                      e.currentTarget.style.background = colors.light;
+                      e.currentTarget.style.color = colors.secondary;
+                    }}
+                    onMouseOut={(e) => {
+                      e.currentTarget.style.background = "transparent";
+                      e.currentTarget.style.color = colors.primary;
+                    }}
+                  >
+                    <span
+                      style={{
+                        marginRight: 6,
+                        fontSize: "18px",
+                        color: colors.secondary,
+                      }}
+                    >
+                      {item.icon}
+                    </span>
+                    <span className="nav-text">{item.text}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-          <Box sx={{ display: { xs: "none", md: "flex" }, gap: 3 }}>
-            {menuItems.map((item) => (
-              <Link key={item.text} href={item.link} passHref>
-                <Box
-                  sx={{
+          {/* Right Section */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              minWidth: "120px",
+              maxWidth: "180px",
+              justifyContent: "flex-end",
+              flexShrink: 0,
+            }}
+          >
+            {/* Mobile Menu Button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowMobileMenu(!showMobileMenu);
+              }}
+              className="mobile-menu-btn"
+              style={{
+                width: "40px",
+                height: "40px",
+                background: colors.light,
+                border: "none",
+                borderRadius: "6px",
+                color: colors.primary,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {showMobileMenu ? <CloseIcon /> : <MenuIcon />}
+            </button>
+
+            {/* User Button */}
+            {isLoggedIn ? (
+              <div style={{ position: "relative", flexShrink: 0, zIndex: 999 }}>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowUserMenu(!showUserMenu);
+                  }}
+                  style={{
                     display: "flex",
                     alignItems: "center",
-                    color: "black",
-                    textDecoration: "none",
-                    gap: 1,
-                    fontSize: "20px",
-                    "& svg": { color: darkOrange, fontSize: "26px" },
+                    gap: "6px",
+                    padding: "4px 8px",
+                    border: `2px solid ${colors.accent}`,
+                    borderRadius: "20px",
+                    backgroundColor: colors.white,
+                    cursor: "pointer",
+                    overflow: "visible",
                   }}
                 >
-                  {item.icon}
-                  {item.text}
-                </Box>
-              </Link>
-            ))}
-          </Box>
-
-          <div className="relative">
-            <button onClick={() => setIsOpen(!isOpen)} className="flex items-center">
-            <Image style={{height:'50px'}}
-            width={50} 
-            height={50}
-            className="rounded-full"
-            src={Registeruser?.image_url?.[0] || "/default-user.png"}
-            alt="User"
-/>            </button>
-            {isOpen && (
-              <div className="absolute right-0 mt-2 bg-white rounded-lg shadow-md w-44">
-                <div className="px-4 py-3 text-sm text-gray-900">
-                  <div className="font-medium">{userregisternumber|| "N/A"}</div>
-                  {Registeruser?.email || "No Email"}<br></br>
-                   {Registeruser?.Broker_Id || ""}
-
-                </div>
-
-                <ul className="py-2 text-sm text-gray-700">
-                  <li>
-                    <a href="/Dashboard" className="block px-4 py-2 hover:bg-gray-100">Dashboard</a>
-                  </li>
-                  <li>
-                    <a href="/Settings" className="block px-4 py-2 hover:bg-gray-100">Settings</a>
-                  </li>
-                  <li>
-                    <a href="/Earnings" className="block px-4 py-2 hover:bg-gray-100">Earnings</a>
-                  </li>
-                </ul>
-                <div className="py-2">
-                  <a
-                    href="#"
-                    onClick={() => { sessionStorage.removeItem("user"); window.location.href = "/login"; }}
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  {userInfo.avatar ? (
+                    <img
+                      src={userInfo.avatar}
+                      alt="Profile"
+                      style={{
+                        width: "28px",
+                        height: "28px",
+                        borderRadius: "50%",
+                        objectFit: "cover",
+                      }}
+                    />
+                  ) : (
+                    <AccountCircleIcon
+                      style={{ fontSize: 28, color: colors.primary }}
+                    />
+                  )}
+                  <span
+                    className="username-text"
+                    style={{
+                      color: colors.primary,
+                      fontWeight: 600,
+                      fontSize: "0.9rem",
+                      whiteSpace: "nowrap",
+                      textOverflow: "ellipsis",
+                      overflow: "hidden",
+                    }}
                   >
-                    Sign out
-                  </a>
-                </div>
+                    {userInfo.name?.split(" ")[0] || "User"}
+                  </span>
+                </button>
+
+                {/* Dropdown Menu */}
+                {showUserMenu && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      right: 0,
+                      top: "48px",
+                      backgroundColor: colors.white,
+                      borderRadius: "12px",
+                      boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
+                      border: `1px solid ${colors.light}`,
+                      minWidth: "200px",
+                      zIndex: 1000,
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div
+                      style={{
+                        padding: "16px",
+                        borderBottom: `1px solid ${colors.light}`,
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          color: colors.primary,
+                          fontSize: "0.95rem",
+                        }}
+                      >
+                        {userInfo.name}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "0.85rem",
+                          color: colors.primary,
+                          opacity: 0.7,
+                        }}
+                      >
+                        {userInfo.email}
+                      </div>
+                    </div>
+                    <div style={{ padding: "8px 0" }}>
+                      <Link
+                        href="/profile"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "12px",
+                          padding: "12px 16px",
+                          color: colors.primary,
+                          textDecoration: "none",
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        <AccountCircleIcon style={{ fontSize: 18 }} />
+                        <span>My Profile</span>
+                      </Link>
+                      <Link
+                        href="/settings"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "12px",
+                          padding: "12px 16px",
+                          color: colors.primary,
+                          textDecoration: "none",
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        <SettingsIcon style={{ fontSize: 18 }} />
+                        <span>Settings</span>
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "12px",
+                          width: "100%",
+                          padding: "12px 16px",
+                          border: "none",
+                          backgroundColor: "transparent",
+                          color: colors.secondary,
+                          fontSize: "0.9rem",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        <LogoutIcon style={{ fontSize: 18 }} />
+                        <span>Logout</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
+            ) : (
+              <Link
+                href="/login"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "8px 16px",
+                  borderRadius: "6px",
+                  backgroundColor: colors.secondary,
+                  color: colors.white,
+                  textDecoration: "none",
+                  fontWeight: 600,
+                  fontSize: "0.9rem",
+                }}
+              >
+                Login
+              </Link>
             )}
           </div>
-        </Toolbar>
-      </AppBar>
+        </div>
+      </nav>
 
-      <Drawer anchor="left" open={mobileOpen} onClose={() => setMobileOpen(false)}>
-        {drawer}
-      </Drawer>
-    </Box>
+      {/* Mobile Nav */}
+      {showMobileMenu && (
+        <div
+          style={{
+            position: "absolute",
+            top: "70px",
+            left: 0,
+            right: 0,
+            backgroundColor: colors.white,
+            borderTop: `1px solid ${colors.light}`,
+            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+            zIndex: 999,
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <ul style={{ listStyle: "none", margin: 0, padding: "16px 0" }}>
+            {menuItems.map((item) => (
+              <li key={item.text}>
+                <Link
+                  href={item.link}
+                  onClick={() => setShowMobileMenu(false)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    padding: "14px 24px",
+                    color: colors.primary,
+                    textDecoration: "none",
+                    fontSize: "1rem",
+                  }}
+                >
+                  <span style={{ marginRight: 16, color: colors.secondary }}>
+                    {item.icon}
+                  </span>
+                  <span>{item.text}</span>
+                </Link>
+              </li>
+            ))}
+            {isLoggedIn && (
+              <li>
+                <button
+                  onClick={() => {
+                    handleLogout();
+                    setShowMobileMenu(false);
+                  }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    padding: "14px 24px",
+                    width: "100%",
+                    background: "transparent",
+                    border: "none",
+                    color: colors.secondary,
+                    fontWeight: 600,
+                    fontSize: "1rem",
+                    cursor: "pointer",
+                  }}
+                >
+                  <LogoutIcon style={{ marginRight: 16 }} />
+                  <span>Logout</span>
+                </button>
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+
+      {/* Media Query Styles */}
+      <style jsx>{`
+        @media (max-width: 768px) {
+          .desktop-nav {
+            display: none !important;
+          }
+          .nav-text,
+          .username-text {
+            display: none !important;
+          }
+        }
+        @media (min-width: 769px) {
+          .mobile-menu-btn {
+            display: none !important;
+          }
+        }
+        .nav-text,
+        .username-text {
+          max-width: 100px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      `}</style>
+    </>
   );
 }

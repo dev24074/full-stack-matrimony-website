@@ -114,7 +114,6 @@ export default function Brokerpage() {
     fetchUserByBrokerId();
   }, [Broker_Id]);
 
-
   useEffect(() => {
     const fetchbrokerloginusers = async () => {
       if (!getBrokerIddetails) return;
@@ -137,9 +136,7 @@ export default function Brokerpage() {
   
     fetchbrokerloginusers();
   }, [getBrokerIddetails]);
-  
 
-  
   const handleShortlist = async () => {
     setLoadingShortlist(true);
     try {
@@ -160,6 +157,24 @@ export default function Brokerpage() {
   const closeModal = () => {
     setModalVisible(false);
   };
+
+  const SkeletonCard = () => (
+    <div className="max-w-2xl mx-auto bg-gray-200 rounded-2xl shadow-lg p-4 border border-gray-300 animate-pulse mb-6">
+      <div className="flex flex-col md:flex-row gap-4">
+        <div className="w-full md:w-48 h-64 bg-gray-300 rounded-xl"></div>
+        <div className="flex-1 space-y-4">
+          <div className="h-6 bg-gray-300 rounded w-3/4"></div>
+          <div className="h-4 bg-gray-300 rounded w-1/2"></div>
+          <div className="h-4 bg-gray-300 rounded w-5/6"></div>
+          <div className="h-4 bg-gray-300 rounded w-2/3"></div>
+          <div className="mt-4 flex gap-2">
+            <div className="h-10 bg-gray-300 rounded w-24"></div>
+            <div className="h-10 bg-gray-300 rounded w-24"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
   const UserCard = ({ user }) => (
     <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-4 border border-gray-200 hover:border-orange-400 hover:bg-orange-50 transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 hover:scale-[1.01] transform mb-6">
@@ -211,55 +226,65 @@ export default function Brokerpage() {
             <li>{user.contact_city||user.city}, Tamil Nadu</li>
           </ul>
           <div className="mt-4 flex flex-wrap gap-2">
-  <Link href={`/Matches/${user.register_number||user.Rigsternnumber}`} className="block w-full">
-    <button className="px-6 py-3 bg-gradient-to-r from-orange-400 to-orange-600 text-white text-sm font-semibold rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 transition duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
-      View Matches
-    </button>
-  </Link>
-</div>
-
-
+            <Link href={`/Matches/${user.register_number||user.Rigsternnumber}`} className="block w-full">
+              <button className="px-6 py-3 bg-gradient-to-r from-orange-400 to-orange-600 text-white text-sm font-semibold rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 transition duration-300 ease-in-out transform hover:scale-105 shadow-xl hover:shadow-2xl">
+                View Matches
+              </button>
+            </Link>
+          </div>
         </div>
- <div className="flex md:flex-col items-center md:gap-2 justify-">
-  <FiEdit className="w-6 h-6 text-orange-500 hover:text-red-600 cursor-pointer"  onClick={() => handleEditClick(user.convenient_name)}/>
+        <div className="flex md:flex-col items-center md:gap-2 justify-">
+          <FiEdit className="w-6 h-6 text-orange-500 hover:text-red-600 cursor-pointer" onClick={() => handleEditClick(user.convenient_name)} />
         </div>
       </div>
     </div>
   );
 
   return (
-<>
-  {getBrokerIddetails && getBrokerIddetails !== 'null' ? (
     <>
-      {loading ? (
-        <div>Loading...</div>
-      ) : error ? (
-        <div>Error: {error}</div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
-          {allDetails.map((user, index) =>
-            getBrokerIddetails === user.Broker_Id && (
-              <UserCard key={`user-${index}`} user={user} />
-            )
+      {getBrokerIddetails && getBrokerIddetails !== 'null' ? (
+        <>
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <SkeletonCard key={`skeleton-${index}`} />
+              ))}
+            </div>
+          ) : error ? (
+            <div>Error: {error}</div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
+              {allDetails.map((user, index) =>
+                getBrokerIddetails === user.Broker_Id && (
+                  <UserCard key={`user-${index}`} user={user} />
+                )
+              )}
+            </div>
           )}
+        </>
+      ) : (
+        loading ? (
+          <SkeletonCard />
+        ) : (
+          <UserCard user={userdata} />
+        )
+      )}
+      {modalVisible && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 backdrop-blur-sm bg-black/30">
+          <div className="bg-white rounded-lg p-6 w-96 shadow-lg">
+            <h2 className="text-lg font-bold mb-4">
+              Edit {selectedUserName ? selectedUserName : "User"}
+            </h2>
+            <p className="text-sm text-gray-700">You are editing: {selectedUserName}</p>
+            <button
+              className="mt-4 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600"
+              onClick={closeModal}
+            >
+              Close
+            </button>
+          </div>
         </div>
       )}
     </>
-  ) : (
-    <UserCard user={userdata} />
-  )}
-  {modalVisible && (
-    <div className="fixed inset-0 flex items-center justify-center max-w-xl  z-50">
-      <div className="bg-white rounded-lg p-6 width-96 shadow-lg">
-        <h2 className="text-lg font-bold mb-4">Edit User</h2>
-        <p className="text-sm text-gray-700">You are editing: {selectedUserName}</p>
-        <button className="mt-4 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600" onClick={closeModal}
-        >
-          Close
-        </button>
-      </div>
-    </div>
-  )}
-</>
   );
 }

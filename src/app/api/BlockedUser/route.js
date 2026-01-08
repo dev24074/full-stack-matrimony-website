@@ -13,7 +13,7 @@ export async function POST(req) {
     }
 
     const formData = await req.formData();
-    const blocked_user_id = formData.get("blocked_user_id"); // acting as RegisterNumber
+    const blocked_user_id = formData.get("blocked_user_id"); 
     const blocked_person_user_id = formData.get("blocked_person_user_id");
     const UserStatus = formData.get("UserStatus");
 
@@ -27,7 +27,6 @@ export async function POST(req) {
     connection = await createConnection();
     console.log("Connected to the database");
 
-    // Get current block count for this RegisterNumber
     const [rows] = await connection.execute(
       `SELECT COUNT(*) AS currentCount FROM blockeddetails WHERE blocked_user_id = ?`,
       [blocked_user_id]
@@ -42,7 +41,6 @@ export async function POST(req) {
       );
     }
 
-    // Insert new block record with updated block count
     const newBlockCount = currentCount + 1;
     await connection.execute(
       `INSERT INTO blockeddetails 
@@ -97,6 +95,63 @@ export async function GET(req) {
     console.error("Database error:", error);
     return NextResponse.json(
       { error: "Failed to fetch data", details: error.message },
+      { status: 500 }
+    );
+  } finally {
+    if (connection) {
+      await connection.end();
+      console.log("Database connection closed");
+    }
+  }
+}
+
+
+
+
+export async function DELETE(req) {
+  let connection;
+  try {
+    const { searchParams } = new URL(req.url);
+    const blocked_user_id = searchParams.get("blocked_user_id");
+    const blocked_person_user_id = searchParams.get("blocked_person_user_id");
+
+    if (!blocked_user_id || !blocked_person_user_id) {
+      return NextResponse.json(
+        { error: "Missing 'blocked_user_id' or 'blocked_person_user_id' parameter" },
+        { status: 400 }
+      );
+    }
+
+    connection = await createConnection();
+    console.log("Connected to the database");
+
+    const [result] = await connection.execute(
+      `DELETE FROM blockeddetails WHERE blocked_user_id = ? AND blocked_person_user_id = ?`,
+      [blocked_user_id, blocked_person_user_id]
+    );
+
+    if (result.affectedRows === 0) {
+      return NextResponse.json(
+        { error: "No matching blocked record found" },
+        { status: 404 }
+      );
+    }
+
+    console.log(`Unblocked user ${blocked_person_user_id} for ${blocked_user_id}`);
+    return NextResponse.json(
+      {
+        message: "User unblocked successfully",
+        unblocked: {
+          blocked_user_id,
+          blocked_person_user_id
+        }
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Database error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete data", details: error.message },
       { status: 500 }
     );
   } finally {

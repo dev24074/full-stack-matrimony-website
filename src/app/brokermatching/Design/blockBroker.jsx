@@ -340,19 +340,14 @@ DetailsVisibleUsers(data.data)
 
   const blockUser = async (blockedUserId) => {
     try {
-      const formData = new FormData();
-      formData.append("blocked_user_id", registerNumber);
-      formData.append("blocked_person_user_id", blockedUserId);
-      formData.append("UserStatus", "Blocked");
-
-      const response = await fetch("/api/BlockedUser", {
-        method: "POST",
-        body: formData,
+      const url = `/api/BlockedUser?blocked_user_id=${registerNumber}&blocked_person_user_id=${blockedUserId}`;
+      
+      const response = await fetch(url, {
+        method: "DELETE",
       });
-
-      if (!response.ok) throw new Error("Failed to block user");
-
-      setVisibleUsers((prevUsers) =>
+  
+      if (!response.ok) throw new Error("Failed to unblock user");
+        setVisibleUsers((prevUsers) =>
         prevUsers.map(user =>
           user.register_number === blockedUserId
             ? { ...user, isRemoving: true }
@@ -905,20 +900,14 @@ DetailsVisibleUsers(data.data)
                         {user.register_number !== registerNumber ? (
                           !userselectdesils.has(user.register_number) ? (
                              <>
-                              <button
-                                      className="flex items-center gap-2 px-5 py-2.5 bg-gray-100 text-gray-800 text-sm font-medium rounded-xl hover:bg-gray-300 transition"
-                                      onClick={() => blockUser(user.register_number)}
-                                    >
-                                      <FaBan className="text-base" />
-                                      Don’t Show
-                                    </button>
-                                    <button
-                                      className="flex items-center gap-2 px-5 py-2.5 bg-orange-500 text-white text-sm font-medium rounded-xl hover:bg-orange-600 transition"
-                                      onClick={() => handleSendInterest(user.register_number)}
-                                    >
-                                      <FaHeart className="text-base" />
-                                      Send Interest
-                                    </button>
+                             <button
+                          className="flex items-center gap-2 px-5 py-2.5 bg-red-100 text-red-800 text-sm font-semibold rounded-2xl hover:bg-red-200 transition duration-200 shadow-sm hover:shadow-md"
+                          onClick={() => blockUser(user.register_number)}
+                          >
+                          <FaBan className="text-base" />
+                          Show Agani
+                          </button>
+                                    
                               
                             </>
                           ) : (
@@ -1055,7 +1044,6 @@ DetailsVisibleUsers(data.data)
     <li>{user.cast}</li>
   ) : ("")
 }    
-{/* ["Rassi","Age","Height","Education","Work","Location","Cast"]                */}
 {
   LoginuseRDetails !== 'Free' && userAccessDetails.includes("Education") ? (
     <li>{user.Higher_education}, {user.employee_type}</li>  ) : (
@@ -1073,20 +1061,13 @@ DetailsVisibleUsers(data.data)
                           !userselectdesils.has(user.register_number) ? (
                              <>
                               <button
-                                      className="flex items-center gap-2 px-5 py-2.5 bg-gray-100 text-gray-800 text-sm font-medium rounded-xl hover:bg-gray-300 transition"
-                                      onClick={() => blockUser(user.register_number)}
-                                    >
-                                      <FaBan className="text-base" />
-                                      Don’t Show
-                                    </button>
-                                    <button
-                                      className="flex items-center gap-2 px-5 py-2.5 bg-orange-500 text-white text-sm font-medium rounded-xl hover:bg-orange-600 transition"
-                                      onClick={() => handleSendInterest(user.register_number)}
-                                    >
-                                      <FaHeart className="text-base" />
-                                      Send Interest
-                                    </button>
-                              
+                          className="flex items-center gap-2 px-5 py-2.5 bg-red-100 text-red-800 text-sm font-semibold rounded-2xl hover:bg-red-200 transition duration-200 shadow-sm hover:shadow-md"
+                          onClick={() => blockUser(user.register_number)}
+                          >
+                          <FaBan className="text-base" />
+                          Show Agani
+                          </button>
+
                             </>
                           ) : (
                            <>

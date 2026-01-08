@@ -4,27 +4,27 @@ import { useRouter } from "next/navigation";
 import Navbar from "../../Folder/NavBardesign";
 import MatchProfile from "./pagedesign.jsx/formdesign";
 
-export default function Loginpagecomponets() {
-  const [isClient, setIsClient] = useState(false);
+export default function LoginPageComponents() {
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    setIsClient(true); 
-    const user = localStorage .getItem("jwtToken"); 
-
-    if (!user) {
-      router.push("/login"); 
+    const token = localStorage.getItem("jwtToken");
+    if (!token) {
+      router.replace("/login");
+    } else {
+      setLoading(false);
     }
-  }, []);
+  }, [router]);
 
-  if (!isClient) return null; 
+  if (loading) return null; // Or return a loading spinner/message
 
   return (
-    <>    <div style={{ position: "sticky", top: 0 ,zIndex: 1000}}>
-            
-                    <Navbar />
-                 </div>
-    <MatchProfile/>
+    <>
+      <div style={{ position: "sticky", top: 0, zIndex: 1000 }}>
+        <Navbar />
+      </div>
+      <MatchProfile />
     </>
   );
 }

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Skeleton from "react-loading-skeleton";
+import { toast } from "react-toastify";
 
 const UserList = ({ userdata, registerNumber, GetGender }) => {
   const [shortlisted, setShortlisted] = useState(false);
@@ -21,12 +22,12 @@ const UserList = ({ userdata, registerNumber, GetGender }) => {
       const result = await response.json();
 
       if (response.ok) {
-        alert("User blocked successfully!");
+        toast.success("User blocked successfully!");
       } else {
-        alert(result.error || "Failed to block user.");
+        toast.error(result.error || "Failed to block user.");
       }
     } catch (error) {
-      alert("Error: " + error.message);
+      toast.error("Error: " + error.message);
     }
   };
 

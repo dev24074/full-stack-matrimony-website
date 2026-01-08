@@ -2066,5 +2066,4 @@ const handleMultipleChange = (field, value) => {
     </div>
   );
 };
-
 export default Addusertable;
